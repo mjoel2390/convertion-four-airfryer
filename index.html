@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convertisseur Four vers Airfryer</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Police Google Fonts : Inter et Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Configuration Tailwind pour la palette chaleureuse cuisine -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FAF7F2',
+                        sand: '#F2ECE1',
+                        charcoal: '#242321',
+                        terracotta: {
+                            DEFAULT: '#D96B43',
+                            hover: '#C25933',
+                            light: '#FCEEE8',
+                        },
+                        sage: {
+                            DEFAULT: '#4A6B5D',
+                            light: '#EBF2EE',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Personnalisation du curseur (range slider) pour un look épuré */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            background: #E5DCD0;
+            height: 8px;
+            border-radius: 999px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -8px;
+            background-color: #D96B43;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 6px rgba(217, 107, 67, 0.4);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+            background-color: #C25933;
+        }
+        input[type="range"]::-moz-range-track {
+            background: #E5DCD0;
+            height: 8px;
+            border-radius: 999px;
+        }
+        input[type="range"]::-moz-range-thumb {
+            background-color: #D96B43;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 6px rgba(217, 107, 67, 0.4);
+        }
+
+        /* Suppression des flèches par défaut des inputs number */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-cream text-charcoal font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- En-tête -->
+    <header class="pt-8 pb-6 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full text-center">
+        <div class="inline-flex items-center gap-2 bg-terracotta-light text-terracotta px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold mb-4 shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z" />
+            </svg>
+            Calculateur de cuisson intelligent
+        </div>
+        <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-charcoal">
+            Four vers <span class="text-terracotta">Airfryer</span>
+        </h1>
+        <p class="mt-3 text-sm sm:text-base text-stone-600 max-w-xl mx-auto">
+            Adaptez instantanément la température (°C) et le temps de cuisson de vos recettes traditionnelles pour votre friteuse sans huile.
+        </p>
+    </header>
+
+    <!-- Contenu principal -->
+    <main class="flex-grow px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full pb-16 space-y-8">
+
+        <!-- Barre de préréglages rapides -->
+        <section aria-label="Préréglages courants">
+            <p class="text-xs font-semibold uppercase tracking-wider text-stone-500 mb-3 text-center sm:text-left">
+                Raccourcis rapides (aliments courants)
+            </p>
+            <div class="flex flex-wrap gap-2 justify-center sm:justify-start" id="presets-container">
+                <button type="button" data-temp="210" data-time="35" data-frozen="false" data-delicate="false"
+                    class="preset-btn px-3.5 py-2 rounded-xl bg-white border border-stone-200 hover:border-terracotta hover:bg-terracotta-light/60 text-xs sm:text-sm font-medium text-charcoal shadow-sm transition-all flex items-center gap-1.5">
+                    <span>🥔</span> Frites maison
+                </button>
+                <button type="button" data-temp="220" data-time="25" data-frozen="true" data-delicate="false"
+                    class="preset-btn px-3.5 py-2 rounded-xl bg-white border border-stone-200 hover:border-terracotta hover:bg-terracotta-light/60 text-xs sm:text-sm font-medium text-charcoal shadow-sm transition-all flex items-center gap-1.5">
+                    <span>🍟</span> Frites surgelées
+                </button>
+                <button type="button" data-temp="200" data-time="45" data-frozen="false" data-delicate="false"
+                    class="preset-btn px-3.5 py-2 rounded-xl bg-white border border-stone-200 hover:border-terracotta hover:bg-terracotta-light/60 text-xs sm:text-sm font-medium text-charcoal shadow-sm transition-all flex items-center gap-1.5">
+                    <span>🍗</span> Poulet rôti / pilons
+                </button>
+                <button type="button" data-temp="200" data-time="30" data-frozen="false" data-delicate="false"
+                    class="preset-btn px-3.5 py-2 rounded-xl bg-white border border-stone-200 hover:border-terracotta hover:bg-terracotta-light/60 text-xs sm:text-sm font-medium text-charcoal shadow-sm transition-all flex items-center gap-1.5">
+                    <span>🥦</span> Légumes rôtis
+                </button>
+                <button type="button" data-temp="190" data-time="15" data-frozen="false" data-delicate="true"
+                    class="preset-btn px-3.5 py-2 rounded-xl bg-white border border-stone-200 hover:border-terracotta hover:bg-terracotta-light/60 text-xs sm:text-sm font-medium text-charcoal shadow-sm transition-all flex items-center gap-1.5">
+                    <span>🐟</span> Saumon
+                </button>
+                <button type="button" data-temp="180" data-time="25" data-frozen="false" data-delicate="true"
+                    class="preset-btn px-3.5 py-2 rounded-xl bg-white border border-stone-200 hover:border-terracotta hover:bg-terracotta-light/60 text-xs sm:text-sm font-medium text-charcoal shadow-sm transition-all flex items-center gap-1.5">
+                    <span>🧁</span> Gâteau / Muffins
+                </button>
+                <button type="button" data-temp="210" data-time="20" data-frozen="false" data-delicate="false"
+                    class="preset-btn px-3.5 py-2 rounded-xl bg-white border border-stone-200 hover:border-terracotta hover:bg-terracotta-light/60 text-xs sm:text-sm font-medium text-charcoal shadow-sm transition-all flex items-center gap-1.5">
+                    <span>🍕</span> Pizza / Quiche
+                </button>
+            </div>
+        </section>
+
+        <!-- Grille principale : Formulaire à gauche, Résultats à droite -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+            <!-- Carte d'entrées (7 colonnes sur desktop) -->
+            <section class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-stone-200/80 space-y-7">
+                <div class="flex items-center justify-between border-b border-stone-100 pb-4">
+                    <h2 class="font-display text-lg sm:text-xl font-bold text-charcoal flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg bg-sand flex items-center justify-center text-stone-700 text-sm font-bold">1</span>
+                        Paramètres de la recette
+                    </h2>
+                    <button type="button" id="reset-btn" class="text-xs font-medium text-stone-400 hover:text-terracotta transition-colors">
+                        Réinitialiser
+                    </button>
+                </div>
+
+                <!-- Température du four -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <label for="oven-temp-input" class="text-sm font-semibold text-stone-700">
+                            Température du four (°C)
+                        </label>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="temp-minus" aria-label="Baisser de 5 degrés"
+                                class="w-9 h-9 rounded-xl bg-sand hover:bg-stone-200 text-charcoal font-bold text-sm transition-colors flex items-center justify-center">-5</button>
+                            <div class="flex items-center bg-cream rounded-xl px-3 py-1.5 border border-stone-200 focus-within:border-terracotta focus-within:ring-2 focus-within:ring-terracotta/20 transition-all">
+                                <input type="number" id="oven-temp-input" min="100" max="250" step="5" value="200"
+                                    class="w-12 bg-transparent text-right font-display font-bold text-lg text-charcoal focus:outline-none">
+                                <span class="ml-1 text-sm font-semibold text-stone-500">°C</span>
+                            </div>
+                            <button type="button" id="temp-plus" aria-label="Augmenter de 5 degrés"
+                                class="w-9 h-9 rounded-xl bg-sand hover:bg-stone-200 text-charcoal font-bold text-sm transition-colors flex items-center justify-center">+5</button>
+                        </div>
+                    </div>
+                    <input type="range" id="oven-temp-slider" min="100" max="250" step="5" value="200" class="w-full">
+                    <div class="flex justify-between text-xs text-stone-400 font-medium px-1">
+                        <span>100°C</span>
+                        <span>150°C</span>
+                        <span>200°C</span>
+                        <span>250°C</span>
+                    </div>
+                </div>
+
+                <!-- Temps de cuisson -->
+                <div class="space-y-3 pt-2 border-t border-stone-100">
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <label for="oven-time-input" class="text-sm font-semibold text-stone-700">
+                            Temps de cuisson au four
+                        </label>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="time-minus" aria-label="Retirer 1 minute"
+                                class="w-9 h-9 rounded-xl bg-sand hover:bg-stone-200 text-charcoal font-bold text-sm transition-colors flex items-center justify-center">-1</button>
+                            <div class="flex items-center bg-cream rounded-xl px-3 py-1.5 border border-stone-200 focus-within:border-terracotta focus-within:ring-2 focus-within:ring-terracotta/20 transition-all">
+                                <input type="number" id="oven-time-input" min="5" max="120" step="1" value="30"
+                                    class="w-12 bg-transparent text-right font-display font-bold text-lg text-charcoal focus:outline-none">
+                                <span class="ml-1 text-sm font-semibold text-stone-500">min</span>
+                            </div>
+                            <button type="button" id="time-plus" aria-label="Ajouter 1 minute"
+                                class="w-9 h-9 rounded-xl bg-sand hover:bg-stone-200 text-charcoal font-bold text-sm transition-colors flex items-center justify-center">+1</button>
+                        </div>
+                    </div>
+                    <input type="range" id="oven-time-slider" min="5" max="120" step="1" value="30" class="w-full">
+                    <div class="flex justify-between text-xs text-stone-400 font-medium px-1">
+                        <span>5 min</span>
+                        <span>30 min</span>
+                        <span>60 min</span>
+                        <span>90 min</span>
+                        <span>120 min</span>
+                    </div>
+                </div>
+
+                <!-- Sélecteur compact : Type de four de la recette -->
+                <div class="pt-4 border-t border-stone-100 space-y-2">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <span class="text-sm font-semibold text-stone-700">Type de four</span>
+                        <div class="inline-flex p-1 bg-sand/80 rounded-xl border border-stone-200/80 self-start sm:self-auto" role="radiogroup" aria-label="Choix du type de four">
+                            <button type="button" id="toggle-traditionnel" role="radio" aria-checked="true" data-type="convection"
+                                class="oven-toggle px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-charcoal text-white shadow-sm">
+                                Traditionnel
+                            </button>
+                            <button type="button" id="toggle-tournante" role="radio" aria-checked="false" data-type="tournante"
+                                class="oven-toggle px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-stone-600 hover:text-charcoal">
+                                Chaleur tournante
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-stone-500" id="oven-type-explanation">
+                        <strong class="text-charcoal">Four traditionnel :</strong> on réduit la température d'environ <span class="text-terracotta font-semibold">20 °C à 25 °C</span> et le temps de <span class="text-terracotta font-semibold">20 %</span>.
+                    </p>
+                </div>
+
+                <!-- Options complémentaires -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-stone-100">
+                    <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-cream border border-stone-200/80 cursor-pointer hover:border-terracotta/50 transition-colors">
+                        <input type="checkbox" id="opt-frozen" class="mt-0.5 w-4 h-4 accent-terracotta rounded">
+                        <div>
+                            <span class="block text-sm font-semibold text-charcoal">Produit surgelé</span>
+                            <span class="block text-xs text-stone-500">Ajuste le temps (-10 % au lieu de -20 %)</span>
+                        </div>
+                    </label>
+                    <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-cream border border-stone-200/80 cursor-pointer hover:border-terracotta/50 transition-colors">
+                        <input type="checkbox" id="opt-delicate" class="mt-0.5 w-4 h-4 accent-terracotta rounded">
+                        <div>
+                            <span class="block text-sm font-semibold text-charcoal">Plat délicat / Pâtisserie</span>
+                            <span class="block text-xs text-stone-500">Cuisson plus douce (-5 °C supplémentaires)</span>
+                        </div>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Carte de résultats (5 colonnes sur desktop) -->
+            <section class="lg:col-span-5 bg-charcoal text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 sticky top-6">
+                <div class="flex items-center justify-between border-b border-white/10 pb-4">
+                    <h2 class="font-display text-lg sm:text-xl font-bold flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg bg-terracotta flex items-center justify-center text-white text-sm font-bold">2</span>
+                        Réglages Airfryer
+                    </h2>
+                    <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 text-stone-200" id="rule-badge">
+                        Traditionnel (-20°C / -20%)
+                    </span>
+                </div>
+
+                <!-- Cartes KPI Température & Temps -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white/10 rounded-2xl p-4 sm:p-5 text-center border border-white/5">
+                        <div class="text-xs uppercase tracking-wider text-stone-300 font-semibold mb-2">Température</div>
+                        <div class="font-display text-4xl sm:text-5xl font-extrabold text-terracotta tracking-tight" id="result-temp">
+                            180<span class="text-2xl font-bold ml-0.5">°C</span>
+                        </div>
+                        <div class="text-xs text-emerald-300 font-medium mt-2" id="temp-diff-label">
+                            -20 °C vs four
+                        </div>
+                    </div>
+
+                    <div class="bg-white/10 rounded-2xl p-4 sm:p-5 text-center border border-white/5">
+                        <div class="text-xs uppercase tracking-wider text-stone-300 font-semibold mb-2">Temps</div>
+                        <div class="font-display text-4xl sm:text-5xl font-extrabold text-white tracking-tight" id="result-time">
+                            24<span class="text-xl font-semibold ml-1 text-stone-300">min</span>
+                        </div>
+                        <div class="text-xs text-emerald-300 font-medium mt-2" id="time-diff-label">
+                            -6 min économisées
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Comparaison visuelle Avant / Après -->
+                <div class="bg-white/5 rounded-2xl p-3.5 border border-white/10 flex items-center justify-between text-xs sm:text-sm">
+                    <div class="text-center flex-1">
+                        <div class="text-stone-400 text-[11px] uppercase tracking-wider font-semibold" id="compare-oven-label">Four traditionnel</div>
+                        <div class="font-display font-bold text-stone-200 mt-0.5" id="compare-before">200 °C • 30 min</div>
+                    </div>
+                    <div class="px-2 text-terracotta font-bold">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                        </svg>
+                    </div>
+                    <div class="text-center flex-1">
+                        <div class="text-terracotta text-[11px] uppercase tracking-wider font-semibold">Airfryer</div>
+                        <div class="font-display font-bold text-white mt-0.5" id="compare-after">180 °C • 24 min</div>
+                    </div>
+                </div>
+
+                <!-- Rappel mi-cuisson -->
+                <div class="bg-sage/25 border border-sage/50 rounded-2xl p-4 flex items-start gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-sage flex items-center justify-center flex-shrink-0 text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-emerald-100">Rappel mi-cuisson</h3>
+                        <p class="text-xs sm:text-sm text-stone-200 mt-0.5 leading-relaxed">
+                            Pensez à secouer le panier ou retourner vos aliments à <strong class="text-white font-bold" id="shake-time">12 min</strong> pour une cuisson bien dorée et uniforme.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Bouton copier -->
+                <button type="button" id="copy-btn"
+                    class="w-full py-3 rounded-xl bg-terracotta hover:bg-terracotta-hover text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 shadow-lg shadow-terracotta/25">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    <span id="copy-btn-text">Copier ces réglages</span>
+                </button>
+            </section>
+        </div>
+
+        <!-- Tableau de référence rapide dynamique -->
+        <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-stone-200/80">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                <div>
+                    <h2 class="font-display text-lg sm:text-xl font-bold text-charcoal">Tableau de référence rapide</h2>
+                    <p class="text-xs sm:text-sm text-stone-500 mt-1" id="table-subtitle">
+                        Conversions courantes calculées pour un <strong class="text-charcoal">four traditionnel (convection naturelle)</strong>.
+                    </p>
+                </div>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-terracotta-light text-terracotta self-start sm:self-center" id="table-badge">
+                    Mode : Four traditionnel
+                </span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b border-stone-200 text-xs uppercase tracking-wider text-stone-500">
+                            <th class="py-3 pr-4 font-semibold" id="table-col-oven">Four traditionnel</th>
+                            <th class="py-3 px-4 font-semibold">Airfryer (°C)</th>
+                            <th class="py-3 px-4 font-semibold">Temps Four → Airfryer</th>
+                            <th class="py-3 pl-4 font-semibold hidden sm:table-cell">Idéal pour</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-stone-100 text-stone-700" id="reference-table-body">
+                        <!-- Généré dynamiquement par JavaScript selon le mode -->
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-[11px] text-stone-400 mt-3">
+                * La plupart des Airfryers atteignent une température maximale de 200 °C à 205 °C.
+            </p>
+        </section>
+
+        <!-- Encart d'astuces pratiques -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4" aria-label="Astuces pratiques">
+            <div class="bg-sand/70 border border-stone-200/80 rounded-2xl p-4 sm:p-5 flex items-start gap-3">
+                <span class="text-xl flex-shrink-0">🧺</span>
+                <div>
+                    <h3 class="text-sm font-bold text-charcoal">Ne surchargez pas le panier</h3>
+                    <p class="text-xs text-stone-600 mt-1 leading-relaxed">L'air chaud doit circuler librement autour des aliments. Faites deux fournées si nécessaire pour plus de croustillant.</p>
+                </div>
+            </div>
+            <div class="bg-sand/70 border border-stone-200/80 rounded-2xl p-4 sm:p-5 flex items-start gap-3">
+                <span class="text-xl flex-shrink-0">👀</span>
+                <div>
+                    <h3 class="text-sm font-bold text-charcoal">Vérifiez 2 à 3 min avant</h3>
+                    <p class="text-xs text-stone-600 mt-1 leading-relaxed">Chaque modèle chauffe légèrement différemment. Jetez un œil juste avant la fin du minuteur lors du premier essai.</p>
+                </div>
+            </div>
+            <div class="bg-sand/70 border border-stone-200/80 rounded-2xl p-4 sm:p-5 flex items-start gap-3">
+                <span class="text-xl flex-shrink-0">🧈</span>
+                <div>
+                    <h3 class="text-sm font-bold text-charcoal">Un léger voile d'huile</h3>
+                    <p class="text-xs text-stone-600 mt-1 leading-relaxed">Pour les légumes ou frites maison, un spray d'huile suffit pour obtenir une texture dorée façon friture.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pied de page -->
+    <footer class="py-6 text-center text-xs text-stone-400 border-t border-stone-200/60">
+        Four traditionnel : -20 °C à -25 °C • Chaleur tournante : -10 °C à -15 °C • Temps réduit d'environ 20 %.
+    </footer>
+
+    <!-- Logique JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // État courant du type de four ('convection' = Four traditionnel, 'tournante' = Chaleur tournante)
+            let currentOvenType = 'convection';
+
+            // Éléments d'entrée
+            const toggleTraditionnel = document.getElementById('toggle-traditionnel');
+            const toggleTournante = document.getElementById('toggle-tournante');
+            const ovenTypeExplanation = document.getElementById('oven-type-explanation');
+
+            const tempInput = document.getElementById('oven-temp-input');
+            const tempSlider = document.getElementById('oven-temp-slider');
+            const tempMinus = document.getElementById('temp-minus');
+            const tempPlus = document.getElementById('temp-plus');
+
+            const timeInput = document.getElementById('oven-time-input');
+            const timeSlider = document.getElementById('oven-time-slider');
+            const timeMinus = document.getElementById('time-minus');
+            const timePlus = document.getElementById('time-plus');
+
+            const optFrozen = document.getElementById('opt-frozen');
+            const optDelicate = document.getElementById('opt-delicate');
+            const resetBtn = document.getElementById('reset-btn');
+            const copyBtn = document.getElementById('copy-btn');
+            const copyBtnText = document.getElementById('copy-btn-text');
+
+            // Éléments d'affichage des résultats
+            const resultTempEl = document.getElementById('result-temp');
+            const resultTimeEl = document.getElementById('result-time');
+            const tempDiffLabel = document.getElementById('temp-diff-label');
+            const timeDiffLabel = document.getElementById('time-diff-label');
+            const shakeTimeEl = document.getElementById('shake-time');
+            const ruleBadge = document.getElementById('rule-badge');
+            const compareOvenLabel = document.getElementById('compare-oven-label');
+            const compareBefore = document.getElementById('compare-before');
+            const compareAfter = document.getElementById('compare-after');
+
+            // Éléments du tableau dynamique
+            const tableSubtitle = document.getElementById('table-subtitle');
+            const tableBadge = document.getElementById('table-badge');
+            const tableColOven = document.getElementById('table-col-oven');
+            const tableBody = document.getElementById('reference-table-body');
+
+            const referenceRows = [
+                { temp: 160, time: 40, ideal: 'Gâteaux, meringues, cuisson lente' },
+                { temp: 180, time: 30, ideal: 'Muffins, tartes, gratins, poisson' },
+                { temp: 200, time: 25, ideal: 'Légumes rôtis, poulet, quiches' },
+                { temp: 220, time: 20, ideal: 'Frites, potatoes, pizzas fines' },
+                { temp: 240, time: 15, ideal: 'Saisir viandes, griller rapidement' }
+            ];
+
+            /**
+             * Calcule la réduction de température de base selon le type de four et la température
+             */
+            function getBaseTempReduction(ovenTemp, type) {
+                if (type === 'convection') {
+                    // Four traditionnel (convection naturelle) : -20°C à -25°C
+                    return ovenTemp >= 200 ? 25 : 20;
+                } else {
+                    // Chaleur tournante : -10°C à -15°C
+                    return ovenTemp >= 200 ? 15 : 10;
+                }
+            }
+
+            /**
+             * Met à jour l'apparence du toggle et le tableau de référence
+             */
+            function setOvenType(type) {
+                currentOvenType = type;
+
+                const activeClasses = ['bg-charcoal', 'text-white', 'shadow-sm', 'font-bold'];
+                const inactiveClasses = ['text-stone-600', 'hover:text-charcoal', 'font-semibold'];
+
+                if (type === 'convection') {
+                    toggleTraditionnel.classList.add(...activeClasses);
+                    toggleTraditionnel.classList.remove(...inactiveClasses);
+                    toggleTraditionnel.setAttribute('aria-checked', 'true');
+
+                    toggleTournante.classList.remove(...activeClasses);
+                    toggleTournante.classList.add(...inactiveClasses);
+                    toggleTournante.setAttribute('aria-checked', 'false');
+
+                    ovenTypeExplanation.innerHTML = `<strong class="text-charcoal">Four traditionnel :</strong> on réduit la température d'environ <span class="text-terracotta font-semibold">20 °C à 25 °C</span> et le temps de <span class="text-terracotta font-semibold">20 %</span>.`;
+                    compareOvenLabel.textContent = 'Four traditionnel';
+                    tableSubtitle.innerHTML = `Conversions courantes calculées pour un <strong class="text-charcoal">four traditionnel (convection naturelle)</strong>.`;
+                    tableBadge.textContent = 'Mode : Four traditionnel';
+                    tableColOven.textContent = 'Four traditionnel';
+                } else {
+                    toggleTournante.classList.add(...activeClasses);
+                    toggleTournante.classList.remove(...inactiveClasses);
+                    toggleTournante.setAttribute('aria-checked', 'true');
+
+                    toggleTraditionnel.classList.remove(...activeClasses);
+                    toggleTraditionnel.classList.add(...inactiveClasses);
+                    toggleTraditionnel.setAttribute('aria-checked', 'false');
+
+                    ovenTypeExplanation.innerHTML = `<strong class="text-charcoal">Chaleur tournante :</strong> la chaleur étant déjà pulsée, on réduit la température d'environ <span class="text-terracotta font-semibold">10 °C à 15 °C</span> et le temps de <span class="text-terracotta font-semibold">20 %</span>.`;
+                    compareOvenLabel.textContent = 'Chaleur tournante';
+                    tableSubtitle.innerHTML = `Conversions courantes calculées pour un <strong class="text-charcoal">four à chaleur tournante</strong>.`;
+                    tableBadge.textContent = 'Mode : Chaleur tournante';
+                    tableColOven.textContent = 'Chaleur tournante';
+                }
+
+                renderReferenceTable();
+                calculate();
+            }
+
+            /**
+             * Génère dynamiquement les lignes du tableau de référence
+             */
+            function renderReferenceTable() {
+                tableBody.innerHTML = referenceRows.map(row => {
+                    const red = getBaseTempReduction(row.temp, currentOvenType);
+                    let afTemp = Math.round((row.temp - red) / 5) * 5;
+                    const capped = afTemp > 205;
+                    afTemp = Math.min(205, Math.max(80, afTemp));
+                    const afTime = Math.max(1, Math.round(row.time * 0.80));
+
+                    return `
+                        <tr class="hover:bg-cream/60 transition-colors">
+                            <td class="py-3 pr-4 font-semibold">${row.temp} °C</td>
+                            <td class="py-3 px-4 font-bold text-terracotta">${afTemp} °C${capped ? ' (max)*' : ''}</td>
+                            <td class="py-3 px-4">${row.time} min → <span class="font-semibold text-charcoal">${afTime} min</span></td>
+                            <td class="py-3 pl-4 text-stone-500 hidden sm:table-cell">${row.ideal}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            /**
+             * Calcule et met à jour les résultats Airfryer en temps réel
+             */
+            function calculate() {
+                let ovenTemp = parseInt(tempInput.value, 10);
+                if (isNaN(ovenTemp)) ovenTemp = 200;
+                ovenTemp = Math.min(250, Math.max(100, ovenTemp));
+
+                let ovenTime = parseInt(timeInput.value, 10);
+                if (isNaN(ovenTime)) ovenTime = 30;
+                ovenTime = Math.min(120, Math.max(5, ovenTime));
+
+                const isFrozen = optFrozen.checked;
+                const isDelicate = optDelicate.checked;
+
+                // 1. Température
+                let tempReduction = getBaseTempReduction(ovenTemp, currentOvenType);
+                if (isDelicate) {
+                    tempReduction += 5;
+                }
+
+                let airfryerTemp = Math.round((ovenTemp - tempReduction) / 5) * 5;
+                airfryerTemp = Math.max(80, Math.min(205, airfryerTemp));
+                const actualTempDiff = ovenTemp - airfryerTemp;
+
+                // 2. Temps
+                const timeFactor = isFrozen ? 0.90 : 0.80;
+                const airfryerTime = Math.max(1, Math.round(ovenTime * timeFactor));
+                const timeSaved = ovenTime - airfryerTime;
+
+                // 3. Rappel mi-cuisson
+                const shakeTime = Math.max(1, Math.round(airfryerTime / 2));
+
+                // 4. Mise à jour du DOM
+                resultTempEl.innerHTML = `${airfryerTemp}<span class="text-2xl font-bold ml-0.5">°C</span>`;
+                resultTimeEl.innerHTML = `${airfryerTime}<span class="text-xl font-semibold ml-1 text-stone-300">min</span>`;
+
+                tempDiffLabel.textContent = actualTempDiff > 0
+                    ? `-${actualTempDiff} °C vs four`
+                    : `Identique`;
+
+                timeDiffLabel.textContent = timeSaved > 0
+                    ? `-${timeSaved} min économisées`
+                    : `Temps identique`;
+
+                shakeTimeEl.textContent = `${shakeTime} min`;
+
+                const timePct = Math.round((1 - timeFactor) * 100);
+                const shortType = currentOvenType === 'convection' ? 'Traditionnel' : 'Tournante';
+                ruleBadge.textContent = `${shortType} (-${tempReduction}°C / -${timePct}%)`;
+
+                compareBefore.textContent = `${ovenTemp} °C • ${ovenTime} min`;
+                compareAfter.textContent = `${airfryerTemp} °C • ${airfryerTime} min`;
+            }
+
+            // Événements du toggle segmenté
+            toggleTraditionnel.addEventListener('click', () => setOvenType('convection'));
+            toggleTournante.addEventListener('click', () => setOvenType('tournante'));
+
+            // Synchronisation Température (curseur, input, boutons -5/+5)
+            tempSlider.addEventListener('input', (e) => {
+                tempInput.value = e.target.value;
+                calculate();
+            });
+            tempInput.addEventListener('input', (e) => {
+                const val = parseInt(e.target.value, 10);
+                if (!isNaN(val) && val >= 100 && val <= 250) tempSlider.value = val;
+                calculate();
+            });
+            tempMinus.addEventListener('click', () => {
+                const next = Math.max(100, (parseInt(tempInput.value, 10) || 200) - 5);
+                tempInput.value = next;
+                tempSlider.value = next;
+                calculate();
+            });
+            tempPlus.addEventListener('click', () => {
+                const next = Math.min(250, (parseInt(tempInput.value, 10) || 200) + 5);
+                tempInput.value = next;
+                tempSlider.value = next;
+                calculate();
+            });
+
+            // Synchronisation Temps (curseur, input, boutons -1/+1)
+            timeSlider.addEventListener('input', (e) => {
+                timeInput.value = e.target.value;
+                calculate();
+            });
+            timeInput.addEventListener('input', (e) => {
+                const val = parseInt(e.target.value, 10);
+                if (!isNaN(val) && val >= 5 && val <= 120) timeSlider.value = val;
+                calculate();
+            });
+            timeMinus.addEventListener('click', () => {
+                const next = Math.max(5, (parseInt(timeInput.value, 10) || 30) - 1);
+                timeInput.value = next;
+                timeSlider.value = next;
+                calculate();
+            });
+            timePlus.addEventListener('click', () => {
+                const next = Math.min(120, (parseInt(timeInput.value, 10) || 30) + 1);
+                timeInput.value = next;
+                timeSlider.value = next;
+                calculate();
+            });
+
+            // Options
+            optFrozen.addEventListener('change', calculate);
+            optDelicate.addEventListener('change', calculate);
+
+            // Préréglages d'aliments courants
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const temp = btn.dataset.temp;
+                    const time = btn.dataset.time;
+                    optFrozen.checked = btn.dataset.frozen === 'true';
+                    optDelicate.checked = btn.dataset.delicate === 'true';
+
+                    tempInput.value = temp;
+                    tempSlider.value = temp;
+                    timeInput.value = time;
+                    timeSlider.value = time;
+
+                    calculate();
+                });
+            });
+
+            // Bouton réinitialiser
+            resetBtn.addEventListener('click', () => {
+                tempInput.value = 200;
+                tempSlider.value = 200;
+                timeInput.value = 30;
+                timeSlider.value = 30;
+                optFrozen.checked = false;
+                optDelicate.checked = false;
+                setOvenType('convection');
+            });
+
+            // Copier les réglages
+            copyBtn.addEventListener('click', () => {
+                const tempText = resultTempEl.innerText.replace(/\s+/g, '');
+                const timeText = resultTimeEl.innerText.replace(/\s+/g, ' ');
+                const shakeText = shakeTimeEl.innerText;
+                const modeLabel = currentOvenType === 'convection' ? 'Four traditionnel' : 'Chaleur tournante';
+                const textToCopy = `Réglages Airfryer (${modeLabel} → Airfryer) : ${tempText} pendant ${timeText} (secouer/retourner à ${shakeText}).`;
+
+                const textarea = document.createElement('textarea');
+                textarea.value = textToCopy;
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    copyBtnText.textContent = 'Réglages copiés !';
+                    setTimeout(() => {
+                        copyBtnText.textContent = 'Copier ces réglages';
+                    }, 2000);
+                } catch (err) {
+                    copyBtnText.textContent = 'Erreur de copie';
+                }
+                document.body.removeChild(textarea);
+            });
+
+            // Initialisation
+            setOvenType('convection');
+        });
+    </script>
+</body>
+</html>
